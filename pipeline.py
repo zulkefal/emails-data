@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-One-command pipeline over every Apollo export in apollo/.
+One-command pipeline over every Apollo export in data/.
 
 Drop a new Details_*.xlsx in and run this. It discovers all exports, works out
 which store domains it has never seen, probes only those, appends them to the
-caches, and rebuilds the master workbook. Re-running after adding one file costs
+caches, DNS-verifies the addresses, and rebuilds leads/Ecommerce_Leads.xlsx —
+the single list. Re-running after adding one file costs
 one file's worth of requests, not the whole history's.
 
     python pipeline.py              # incremental
@@ -23,6 +24,7 @@ from __future__ import annotations
 import argparse
 import csv
 import os
+import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -234,14 +236,19 @@ def main() -> int:
         args.workers, args.refresh,
     )
 
-    print("\nRebuilding master workbook…")
-    import build_master_sheet
-    build_master_sheet.PLATFORMS = [CACHES["platforms"]]
-    build_master_sheet.LEADS = [CACHES["emails"]]
-    build_master_sheet.ENRICHED = CACHES["enriched"]
-    build_master_sheet.SUPPORT = CACHES["support"]
-    build_master_sheet.APOLLO = files
-    rc = build_master_sheet.main()
+    # DNS deliverability, then the one list. Order matters: the builder reads
+    # verified_emails.csv, so verifying after the build would leave every
+    # freshly-probed address reading UNCHECKED until the next run.
+    print("\nVerifying deliverability (DNS)…")
+    mx_out = HERE / "verified_emails.csv"
+    rc = subprocess.call([sys.executable, str(HERE / "verify_mx.py"),
+                          str(CACHES["emails"]), "-o", str(mx_out),
+                          "--workers", str(min(args.workers, 4))])
+    if rc != 0:
+        print("! verify_mx failed — MX columns will read UNCHECKED", file=sys.stderr)
+
+    print("\nBuilding the ecommerce lead list…")
+    rc = subprocess.call([sys.executable, str(HERE / "build_ecommerce_list.py")])
 
     if rc == 0:
         moved = archive_exports(files)
