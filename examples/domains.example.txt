@@ -1,0 +1,5 @@
+# One store per line. Any format works — the scripts normalise it.
+# Used only by the standalone scripts; the full pipeline reads apollo/*.xlsx.
+example-store.com
+https://www.another-store.com
+third-store.myshopify.com/collections/all

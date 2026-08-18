@@ -1,0 +1,49 @@
+# ─────────────────────────────────────────────────────────────
+#  NEVER COMMIT LEAD DATA.
+#  Apollo exports are licensed data containing named individuals
+#  (full name, job title, LinkedIn URL). Scraped contact emails are
+#  personal data too. Publishing either to a public repo breaks
+#  Apollo's terms and exposes you under GDPR/CCPA.
+#  The code is the shareable part. The data never is.
+# ─────────────────────────────────────────────────────────────
+
+# Apollo exports — drop yours in apollo/, it stays local
+data/*.xlsx
+usedData/*.xlsx
+data/*.xls
+usedData/*.xls
+data/*.csv
+usedData/*.csv
+~$*.xlsx
+
+# Everything the pipeline produces (contains scraped emails)
+cache_*.csv
+verified_emails.csv
+*_Leads.xlsx
+*_Leads.csv
+*_Leads_*.xlsx
+*_Leads_*.csv
+CartRevive_*.xlsx
+Support_*.xlsx
+Support_*.csv
+leads*.csv
+platforms*.csv
+enriched.csv
+support_stack.csv
+*.log
+
+# Working lists
+*.txt
+!requirements.txt
+!examples/*.txt
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Generated sheets
+leads/*.xlsx
+leads/*.csv
